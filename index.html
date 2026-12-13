@@ -204,6 +204,28 @@ async function send(){
 }
 $("cs").onclick=send; $("ci").onkeydown=e=>{ if(e.key==="Enter") send(); };
 applyLang();
-</script>
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;padding:20px">
+  <h2>TestBuddy test</h2>
+  <button id="b">Test de AI</button>
+  <pre id="out" style="white-space:pre-wrap"></pre>
+  <script>
+    document.getElementById("b").onclick = async () => {
+      const out = document.getElementById("out");
+      out.textContent = "Bezig…";
+      try {
+        const r = await fetch("https://testbuddy.aerialss.workers.dev/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: [{ role: "user", content: "Zeg hallo in het Nederlands" }] })
+        });
+        const data = await r.json();
+        out.textContent = data.content ? data.content[0].text : JSON.stringify(data, null, 2);
+      } catch (e) {
+        out.textContent = "Fout: " + e;
+      }
+    };
+  </script>
 </body>
 </html>
