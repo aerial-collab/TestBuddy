@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="white">
+<head>
+<meta charset="utf-8">
+<title>TestBuddy</title>
+<meta name="claude:search" content="TestBuddy (ToetsBuddy) is a multilingual study app made by Aerial. You enter words or concepts and an AI builds a quiz with multiple-choice and open questions, then grades it. A chat tab lets you talk with the AI about anything. The interface language can be switched. Similar to StudyGo or Wordpal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2033;--mute:#6b7089;--pri:#5b5bf0;--pri-t:#fff;--ok:#1f9d55;--bad:#d64545;--line:#e1e3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151f;--card:#1e2030;--text:#eceefc;--mute:#9a9fbd;--pri:#7b7bff;--pri-t:#10111a;--ok:#4cc884;--bad:#ff7070;--line:#32354d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14151f;--card:#1e2030;--text:#eceefc;--mute:#9a9fbd;--pri:#7b7bff;--pri-t:#10111a;--ok:#4cc884;--bad:#ff7070;--line:#32354d;color-scheme:dark}
+:root[data-theme="white"]{--bg:#f6f7fb;--card:#fff;--text:#000;--mute:#555;--pri:#5b5bf0;--pri-t:#fff;--ok:#1f9d55;--bad:#d64545;--line:#d5d8e6;color-scheme:light}
+:root[data-theme="black"]{--bg:#000;--card:#111;--text:#fff;--mute:#bdbdbd;--pri:#5b5bf0;--pri-t:#fff;--ok:#4cc884;--bad:#ff7070;--line:#3a3a3a;color-scheme:dark}
+:root[data-theme="purple"]{--bg:#3a1673;--card:#4b2090;--text:#fff;--mute:#dccdf7;--pri:#8b3dff;--pri-t:#fff;--ok:#7df0ad;--bad:#ffa3a3;--line:#7050b8;color-scheme:dark}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+h1{font-size:1.4rem;margin:0}
+.lang{width:auto}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;border-radius:10px}
+button.pri,.tabs button.on{background:var(--pri);color:var(--pri-t);border-color:var(--pri);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+textarea,input,select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.mute{color:var(--mute);font-size:.9rem}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.sel{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.fb{margin-top:8px;font-size:.95rem}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{font-size:1.4rem;font-weight:700}
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:55vh;overflow-y:auto;padding:4px}
+.m{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--pri);color:var(--pri-t)}
+.m.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.send{display:flex;gap:8px;margin-top:10px}.send input{flex:1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1><span aria-hidden="true">🧠</span> <span data-i="ti"></span></h1>
+  <div class="ctrl"><select id="theme" class="lang" aria-label="Theme"><option value="white" data-i="thw"></option><option value="black" data-i="thb"></option><option value="purple" data-i="thp"></option></select>
+  <select id="lang" class="lang" aria-label="Language"></select></div>
+</div>
+<div class="tabs"><button id="t1" class="on" data-i="t1"></button><button id="t2" data-i="t2"></button></div>
+
+<section id="p1">
+  <div id="setup" class="card">
+    <label for="words" data-i="wl"></label>
+    <textarea id="words" data-p="wp"></textarea>
+    <label for="topic" data-i="tl"></label>
+    <input id="topic" data-p="tp">
+    <div class="row">
+      <div><label for="n" data-i="n"></label><select id="n"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+      <div><label for="kind" data-i="k"></label><select id="kind"><option value="mix" data-i="km"></option><option value="mc" data-i="kc"></option><option value="open" data-i="ko"></option></select></div>
+    </div>
+    <label for="strict" data-i="st"></label>
+    <select id="strict"><option value="similar" data-i="sm"></option><option value="exact" data-i="ex"></option></select>
+    <p><button id="gen" class="pri" data-i="g"></button></p>
+    <p id="gstat" class="mute"></p>
+  </div>
+  <div id="quiz" class="hidden"></div>
+</section>
+
+<section id="p2" class="hidden">
+  <div class="card">
+    <div id="msgs"><div class="m a" id="hi"></div></div>
+    <div class="send"><input id="ci" data-p="ph" autocomplete="off"><button id="cs" class="pri" data-i="sd"></button></div>
+    <p id="cstat" class="mute"></p>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const L={
+en:{nm:"English",lg:"English",ti:"TestBuddy (made by Aerial)",t1:"Make a test",t2:"Chat",wl:"Your words or concepts",wp:"One per line or comma-separated, e.g.\nphotosynthesis\nchloroplast\nstomata",tl:"Subject or language (optional)",tp:"e.g. Biology, English vocab, French…",n:"Number of questions",k:"Question type",km:"Mix",kc:"Multiple choice",ko:"Open",g:"Make my test",mk:"Making your test…",ne:"Enter some words first.",na:"AI isn't available here. Open this page via claude.ai.",fa:"That didn't work, please try again.",sc:"Score",ok:"Correct. ",bd:"Wrong. ",un:"Not answered.",nc:"Couldn't grade this. Model answer: ",mo:"Your answer",ck:"Check answers",nq:"New test",hi:"Hi! I'm your study buddy. Ask me anything, or let's just chat about random stuff. 😊",ph:"Type a message…",sd:"Send",er:"Something went wrong, try again."},
+de:{nm:"Deutsch",lg:"German",ti:"TestBuddy (erstellt von Aerial)",t1:"Test erstellen",t2:"Chat",wl:"Deine Wörter oder Begriffe",wp:"Eins pro Zeile oder mit Komma, z. B.\nPhotosynthese\nChloroplast\nSpaltöffnungen",tl:"Fach oder Sprache (optional)",tp:"z. B. Biologie, Englisch-Vokabeln, Französisch…",n:"Anzahl der Fragen",k:"Fragetyp",km:"Gemischt",kc:"Multiple Choice",ko:"Offen",g:"Test erstellen",mk:"Dein Test wird erstellt…",ne:"Gib zuerst ein paar Wörter ein.",na:"KI ist hier nicht verfügbar. Öffne die Seite über claude.ai.",fa:"Das hat nicht geklappt, bitte versuche es erneut.",sc:"Ergebnis",ok:"Richtig. ",bd:"Falsch. ",un:"Nicht beantwortet.",nc:"Konnte nicht bewertet werden. Musterantwort: ",mo:"Deine Antwort",ck:"Antworten prüfen",nq:"Neuer Test",hi:"Hallo! Ich bin dein Lernbuddy. Frag mich alles oder lass uns einfach über Zufälliges plaudern. 😊",ph:"Nachricht eingeben…",sd:"Senden",er:"Etwas ist schiefgelaufen, versuche es erneut."},
+es:{nm:"Español",lg:"Spanish",ti:"TestBuddy (hecho por Aerial)",t1:"Crear examen",t2:"Chat",wl:"Tus palabras o conceptos",wp:"Uno por línea o separados por comas, p. ej.\nfotosíntesis\ncloroplasto\nestomas",tl:"Materia o idioma (opcional)",tp:"p. ej. Biología, vocabulario de inglés, francés…",n:"Número de preguntas",k:"Tipo de pregunta",km:"Mixto",kc:"Opción múltiple",ko:"Abiertas",g:"Crear mi examen",mk:"Creando tu examen…",ne:"Primero escribe algunas palabras.",na:"La IA no está disponible aquí. Abre esta página desde claude.ai.",fa:"No funcionó, inténtalo de nuevo.",sc:"Puntuación",ok:"Correcto. ",bd:"Incorrecto. ",un:"Sin responder.",nc:"No se pudo corregir. Respuesta modelo: ",mo:"Tu respuesta",ck:"Corregir",nq:"Nuevo examen",hi:"¡Hola! Soy tu compañero de estudio. Pregúntame lo que quieras o charlemos de cosas al azar. 😊",ph:"Escribe un mensaje…",sd:"Enviar",er:"Algo salió mal, inténtalo de nuevo."},
+fr:{nm:"Français",lg:"French",ti:"TestBuddy (créé par Aerial)",t1:"Créer un test",t2:"Chat",wl:"Tes mots ou notions",wp:"Un par ligne ou séparés par des virgules, ex.\nphotosynthèse\nchloroplaste\nstomates",tl:"Matière ou langue (facultatif)",tp:"ex. Biologie, vocabulaire anglais, espagnol…",n:"Nombre de questions",k:"Type de question",km:"Mixte",kc:"QCM",ko:"Ouvertes",g:"Créer mon test",mk:"Création de ton test…",ne:"Saisis d'abord quelques mots.",na:"L'IA n'est pas disponible ici. Ouvre cette page via claude.ai.",fa:"Ça n'a pas marché, réessaie.",sc:"Score",ok:"Correct. ",bd:"Faux. ",un:"Sans réponse.",nc:"Correction impossible. Réponse type : ",mo:"Ta réponse",ck:"Corriger",nq:"Nouveau test",hi:"Salut ! Je suis ton compagnon d'étude. Demande-moi ce que tu veux ou discutons de tout et de rien. 😊",ph:"Écris un message…",sd:"Envoyer",er:"Un problème est survenu, réessaie."},
+it:{nm:"Italiano",lg:"Italian",ti:"TestBuddy (creato da Aerial)",t1:"Crea un test",t2:"Chat",wl:"Le tue parole o concetti",wp:"Uno per riga o separati da virgole, es.\nfotosintesi\ncloroplasto\nstomi",tl:"Materia o lingua (facoltativo)",tp:"es. Biologia, vocabolario inglese, francese…",n:"Numero di domande",k:"Tipo di domanda",km:"Misto",kc:"Scelta multipla",ko:"Aperte",g:"Crea il mio test",mk:"Sto creando il tuo test…",ne:"Inserisci prima alcune parole.",na:"L'IA non è disponibile qui. Apri questa pagina da claude.ai.",fa:"Non ha funzionato, riprova.",sc:"Punteggio",ok:"Giusto. ",bd:"Sbagliato. ",un:"Senza risposta.",nc:"Impossibile correggere. Risposta modello: ",mo:"La tua risposta",ck:"Correggi",nq:"Nuovo test",hi:"Ciao! Sono il tuo compagno di studio. Chiedimi quello che vuoi o chiacchieriamo di cose a caso. 😊",ph:"Scrivi un messaggio…",sd:"Invia",er:"Qualcosa è andato storto, riprova."},
+nl:{nm:"Nederlands",lg:"Dutch",ti:"ToetsBuddy (gemaakt door Aerial)",t1:"Toets maken",t2:"Chatten",wl:"Jouw woorden of begrippen",wp:"Eén per regel of met komma's, bijv.\nfotosynthese\nchloroplast\nstomata",tl:"Onderwerp of taal (optioneel)",tp:"bijv. Biologie, Engelse woordjes, Frans…",n:"Aantal vragen",k:"Soort vragen",km:"Mix",kc:"Meerkeuze",ko:"Open",g:"Maak mijn toets",mk:"Toets wordt gemaakt…",ne:"Voer eerst een paar woorden in.",na:"AI is hier niet beschikbaar. Open de pagina via claude.ai.",fa:"Dat is niet gelukt, probeer het opnieuw.",sc:"Score",ok:"Goed. ",bd:"Fout. ",un:"Niet beantwoord.",nc:"Kon dit niet nakijken. Modelantwoord: ",mo:"Jouw antwoord",ck:"Nakijken",nq:"Nieuwe toets",hi:"Hoi! Ik ben je studiebuddy. Vraag me alles, of we kletsen gewoon over random dingen. 😊",ph:"Typ een bericht…",sd:"Stuur",er:"Er ging iets mis, probeer het nog eens."},
+pt:{nm:"Português",lg:"Portuguese",ti:"TestBuddy (feito por Aerial)",t1:"Criar teste",t2:"Chat",wl:"As tuas palavras ou conceitos",wp:"Um por linha ou separados por vírgulas, ex.\nfotossíntese\ncloroplasto\nestomas",tl:"Disciplina ou língua (opcional)",tp:"ex. Biologia, vocabulário de inglês, francês…",n:"Número de perguntas",k:"Tipo de pergunta",km:"Misto",kc:"Escolha múltipla",ko:"Abertas",g:"Criar o meu teste",mk:"A criar o teu teste…",ne:"Escreve primeiro algumas palavras.",na:"A IA não está disponível aqui. Abre esta página pelo claude.ai.",fa:"Não funcionou, tenta novamente.",sc:"Pontuação",ok:"Certo. ",bd:"Errado. ",un:"Sem resposta.",nc:"Não foi possível corrigir. Resposta modelo: ",mo:"A tua resposta",ck:"Corrigir",nq:"Novo teste",hi:"Olá! Sou o teu colega de estudo. Pergunta-me o que quiseres ou vamos falar de coisas aleatórias. 😊",ph:"Escreve uma mensagem…",sd:"Enviar",er:"Algo correu mal, tenta novamente."},
+tr:{nm:"Türkçe",lg:"Turkish",ti:"TestBuddy (Aerial tarafından yapıldı)",t1:"Test oluştur",t2:"Sohbet",wl:"Kelimelerin veya kavramların",wp:"Her satıra bir tane veya virgülle, örn.\nfotosentez\nkloroplast\nstoma",tl:"Konu veya dil (isteğe bağlı)",tp:"örn. Biyoloji, İngilizce kelimeler, Fransızca…",n:"Soru sayısı",k:"Soru türü",km:"Karışık",kc:"Çoktan seçmeli",ko:"Açık uçlu",g:"Testimi oluştur",mk:"Testin hazırlanıyor…",ne:"Önce birkaç kelime gir.",na:"Yapay zekâ burada kullanılamıyor. Sayfayı claude.ai üzerinden aç.",fa:"Olmadı, lütfen tekrar dene.",sc:"Puan",ok:"Doğru. ",bd:"Yanlış. ",un:"Cevaplanmadı.",nc:"Kontrol edilemedi. Örnek cevap: ",mo:"Cevabın",ck:"Kontrol et",nq:"Yeni test",hi:"Merhaba! Ben senin çalışma arkadaşınım. Bana her şeyi sorabilir ya da rastgele konularda sohbet edebiliriz. 😊",ph:"Bir mesaj yaz…",sd:"Gönder",er:"Bir şeyler ters gitti, tekrar dene."}
+};
+const X={
+en:{st:"Grading of open answers",sm:"Similar is fine",ex:"Must be exact",thw:"White with black text",thb:"Black with white text",thp:"Purple with white text"},
+de:{st:"Bewertung offener Antworten",sm:"Ähnlich reicht",ex:"Muss genau stimmen",thw:"Weiß mit schwarzem Text",thb:"Schwarz mit weißem Text",thp:"Lila mit weißem Text"},
+es:{st:"Corrección de respuestas abiertas",sm:"Basta con que se parezca",ex:"Debe ser exacta",thw:"Blanco con texto negro",thb:"Negro con texto blanco",thp:"Morado con texto blanco"},
+fr:{st:"Correction des réponses ouvertes",sm:"Une réponse proche suffit",ex:"Doit être exacte",thw:"Blanc avec texte noir",thb:"Noir avec texte blanc",thp:"Violet avec texte blanc"},
+it:{st:"Correzione delle risposte aperte",sm:"Basta che sia simile",ex:"Deve essere esatta",thw:"Bianco con testo nero",thb:"Nero con testo bianco",thp:"Viola con testo bianco"},
+nl:{st:"Nakijken van open antwoorden",sm:"Mag lijken op het antwoord",ex:"Moet precies zijn",thw:"Wit met zwarte tekst",thb:"Zwart met witte tekst",thp:"Paars met witte tekst"},
+pt:{st:"Correção das respostas abertas",sm:"Basta ser semelhante",ex:"Tem de ser exata",thw:"Branco com texto preto",thb:"Preto com texto branco",thp:"Roxo com texto branco"},
+tr:{st:"Açık uçlu cevapların kontrolü",sm:"Benzer olması yeterli",ex:"Tam doğru olmalı",thw:"Beyaz zemin, siyah yazı",thb:"Siyah zemin, beyaz yazı",thp:"Mor zemin, beyaz yazı"}
+};
+Object.keys(X).forEach(c=>Object.assign(L[c],X[c]));
+$("theme").onchange=()=>{document.documentElement.dataset.theme=$("theme").value;};
+// English first, the rest alphabetical
+const codes=["en",...Object.keys(L).filter(c=>c!=="en").sort((a,b)=>L[a].nm.localeCompare(L[b].nm))];
+let cur="en";
+const T=k=>L[cur][k];
+const sel=$("lang");
+codes.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=L[c].nm;sel.appendChild(o);});
+sel.value="en";
+function applyLang(){
+  document.documentElement.lang=cur;
+  document.title="🧠 "+T("ti");
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(e.dataset.i));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=T(e.dataset.p));
+  if(!hist.length) $("hi").textContent=T("hi");
+  if(Q.length&&!$("quiz").classList.contains("hidden")) renderQuiz(lastRes);
+}
+sel.onchange=()=>{cur=sel.value;applyLang();};
+
+let _s=null;
+async function ai(){ if(_s) return _s; try{ _s=await claude.use("sample"); }catch(e){ _s=null; } return _s; }
+function el(tag,cls,txt){const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;}
+
+function tab(n){ $("p1").classList.toggle("hidden",n!==1); $("p2").classList.toggle("hidden",n!==2); $("t1").classList.toggle("on",n===1); $("t2").classList.toggle("on",n===2); }
+$("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
+
+// Quiz
+let Q=[], answers=[], lastRes=null, hist=[];
+$("gen").onclick=async()=>{
+  const words=$("words").value.trim();
+  if(!words){ $("gstat").textContent=T("ne"); return; }
+  const s=await ai(); if(!s){ $("gstat").textContent=T("na"); return; }
+  $("gen").disabled=true; $("gstat").textContent=T("mk");
+  const kind=$("kind").value, n=$("n").value, lg=T("lg");
+  const kt=kind==="mc"?"only multiple-choice questions":kind==="open"?"only open questions":"a mix of multiple-choice and open questions";
+  const prompt=`Create a practice test written in ${lg} to help someone practise these words/concepts${$("topic").value?` (subject/language: ${$("topic").value})`:""}:\n${words}\n\nNumber of questions: ${n}, ${kt}. Cover every word at least once if possible. Ask about meaning, use or translation. Multiple choice has exactly 4 options with 1 correct; "juist" is the index (0-3). Open questions have a short model answer${$("strict").value==="exact"?" that is a single word or short phrase with exactly one correct form":""}. Give each question a short explanation. All text must be in ${lg} (except words that are being tested in another language).\nReply with ONLY JSON in this format: {"vragen":[{"type":"mc","vraag":"","opties":["","","",""],"juist":0,"uitleg":""},{"type":"open","vraag":"","antwoord":"","uitleg":""}]}`;
+  try{
+    const r=await s.json(prompt,{cache:false});
+    Q=(r.vragen||[]).filter(q=>q&&q.vraag); if(!Q.length) throw new Error("empty");
+    answers=Q.map(()=>null); lastRes=null; renderQuiz();
+    $("setup").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  }catch(e){ $("gstat").textContent=T("fa"); }
+  $("gen").disabled=false;
+};
+
+function renderQuiz(res){
+  const box=$("quiz"); box.textContent="";
+  if(res){ const sc=el("div","card"); sc.appendChild(el("div","score",`${T("sc")}: ${res.score} / ${Q.length}`)); box.appendChild(sc); }
+  Q.forEach((q,i)=>{
+    const c=el("div","card"); c.appendChild(el("b",null,`${i+1}. ${q.vraag}`));
+    if(q.type==="mc"){
+      (q.opties||[]).forEach((o,k)=>{
+        const b=el("button","opt"+(answers[i]===k?" sel":""),o);
+        if(res){ if(k===q.juist) b.classList.add("ok"); else if(answers[i]===k) b.classList.add("bad"); b.disabled=true; }
+        else b.onclick=()=>{ answers[i]=k; renderQuiz(); };
+        c.appendChild(b);
+      });
+    } else {
+      const inp=el("input"); inp.placeholder=T("mo"); inp.value=answers[i]||""; inp.disabled=!!res;
+      inp.oninput=()=>{answers[i]=inp.value}; inp.style.marginTop="8px"; c.appendChild(inp);
+    }
+    if(res){ const r=res.items[i]; c.appendChild(el("div","fb "+(r.goed?"ok":"bad"),(r.goed?"✓ "+T("ok"):"✗ "+T("bd"))+(r.feedback||""))); if(q.uitleg) c.appendChild(el("div","fb mute",q.uitleg)); }
+    box.appendChild(c);
+  });
+  const b=el("button","pri",res?T("nq"):T("ck"));
+  b.onclick=res?()=>{ $("quiz").classList.add("hidden"); $("setup").classList.remove("hidden"); $("gstat").textContent=""; }:grade;
+  box.appendChild(b);
+}
+
+async function grade(){
+  const items=Q.map(()=>({goed:false,feedback:""})), openIdx=[];
+  Q.forEach((q,i)=>{ if(q.type==="mc"){ items[i].goed=answers[i]===q.juist; if(answers[i]==null) items[i].feedback=T("un"); } else openIdx.push(i); });
+  if(openIdx.length){
+    const s=await ai();
+    const data=openIdx.map(i=>({nr:i,question:Q[i].vraag,model_answer:Q[i].antwoord,student_answer:answers[i]||""}));
+    try{
+      const r=await s.json(`Grade these open answers. ${$("strict").value==="exact"?"Only mark an answer correct if it matches the model answer exactly (ignoring capitalization and surrounding spaces); synonyms and spelling mistakes are wrong.":"Accept answers that are similar in meaning, synonyms and small spelling mistakes."} Write short feedback in ${T("lg")}. Reply with ONLY JSON: {"resultaten":[{"nr":0,"goed":true,"feedback":""}]}\n\n${JSON.stringify(data)}`,{cache:false});
+      (r.resultaten||[]).forEach(x=>{ if(items[x.nr]){ items[x.nr].goed=!!x.goed; items[x.nr].feedback=x.feedback||""; } });
+    }catch(e){ openIdx.forEach(i=>{ items[i].feedback=T("nc")+(Q[i].antwoord||""); }); }
+  }
+  lastRes={items,score:items.filter(x=>x.goed).length}; renderQuiz(lastRes); window.scrollTo(0,0);
+}
+
+// Chat
+function addMsg(cls,t){ const m=el("div","m "+cls,t); $("msgs").appendChild(m); $("msgs").scrollTop=1e9; return m; }
+async function send(){
+  const t=$("ci").value.trim(); if(!t) return;
+  const s=await ai(); if(!s){ $("cstat").textContent=T("na"); return; }
+  $("ci").value=""; $("cstat").textContent=""; $("cs").disabled=true;
+  addMsg("u",t); hist.push({role:"user",content:t}); hist=hist.slice(-20);
+  const out=addMsg("a","…");
+  const sys=`You are ${T("ti").split(" (")[0]}, a friendly, funny study buddy. Always reply in ${T("lg")} unless the user clearly writes in another language. Help with learning and happily chat about random things. Keep answers short and clear.`;
+  const msgs=[{role:"user",content:sys+"\n\nThe conversation starts now."},{role:"assistant",content:"OK!"},...hist];
+  try{
+    const r=await s(msgs,{cache:false,onText:({text})=>{out.textContent=text; $("msgs").scrollTop=1e9;}});
+    out.textContent=r.text; hist.push({role:"assistant",content:r.text});
+  }catch(e){ out.textContent=T("er"); hist.pop(); }
+  $("cs").disabled=false; $("ci").focus();
+}
+$("cs").onclick=send; $("ci").onkeydown=e=>{ if(e.key==="Enter") send(); };
+applyLang();
+</script>
+</body>
+</html>
