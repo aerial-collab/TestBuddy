@@ -45,6 +45,7 @@ textarea{min-height:130px;resize:vertical}
 <div class="top">
   <h1><span aria-hidden="true">🧠</span> <span data-i="ti"></span></h1>
   <div class="ctrl">
+    <select id="font" class="lang" aria-label="Font"></select>
     <select id="theme" class="lang" aria-label="Theme"><option value="white" data-i="thw"></option><option value="black" data-i="thb"></option><option value="purple" data-i="thp"></option></select>
     <select id="lang" class="lang" aria-label="Language"></select>
   </div>
@@ -93,6 +94,35 @@ pt:{nm:"Português",lg:"Portuguese",ti:"TestBuddy (feito por Aerial)",t1:"Criar 
 tr:{nm:"Türkçe",lg:"Turkish",ti:"TestBuddy (Aerial tarafından yapıldı)",t1:"Test oluştur",t2:"Sohbet",wl:"Kelimelerin veya kavramların",wp:"Her satıra bir tane veya virgülle, örn.\nfotosentez\nkloroplast\nstoma",tl:"Konu veya dil (isteğe bağlı)",tp:"örn. Biyoloji, İngilizce kelimeler, Fransızca…",n:"Soru sayısı",k:"Soru türü",km:"Karışık",kc:"Çoktan seçmeli",ko:"Açık uçlu",g:"Testimi oluştur",mk:"Testin hazırlanıyor…",ne:"Önce birkaç kelime gir.",fa:"Olmadı, lütfen tekrar dene.",sc:"Puan",ok:"Doğru. ",bd:"Yanlış. ",un:"Cevaplanmadı.",nc:"Kontrol edilemedi. Örnek cevap: ",mo:"Cevabın",ck:"Kontrol et",nq:"Yeni test",hi:"Merhaba! Ben senin çalışma arkadaşınım. Bana her şeyi sorabilir ya da rastgele konularda sohbet edebiliriz. 😊",ph:"Bir mesaj yaz…",sd:"Gönder",er:"Bir şeyler ters gitti, tekrar dene.",st:"Açık uçlu cevapların kontrolü",sm:"Benzer olması yeterli",ex:"Tam doğru olmalı",thw:"Beyaz zemin, siyah yazı",thb:"Siyah zemin, beyaz yazı",thp:"Mor zemin, beyaz yazı"}
 };
 
+const X={
+en:{fd:"Default font",p1:"Reading your request…",p2:"Choosing which answer fits best…",p3:"Putting the answer together…"},
+de:{fd:"Standardschrift",p1:"Deine Anfrage wird gelesen…",p2:"Die passendste Antwort wird gewählt…",p3:"Die Antwort wird zusammengestellt…"},
+es:{fd:"Fuente predeterminada",p1:"Leyendo tu petición…",p2:"Eligiendo la respuesta que mejor encaja…",p3:"Preparando la respuesta…"},
+fr:{fd:"Police par défaut",p1:"Lecture de ta demande…",p2:"Choix de la réponse la plus adaptée…",p3:"Rédaction de la réponse…"},
+it:{fd:"Carattere predefinito",p1:"Leggo la tua richiesta…",p2:"Scelgo la risposta più adatta…",p3:"Preparo la risposta…"},
+nl:{fd:"Standaard lettertype",p1:"Je vraag wordt gelezen…",p2:"Kiezen welk antwoord het best past…",p3:"Het antwoord wordt samengesteld…"},
+pt:{fd:"Fonte predefinida",p1:"A ler o teu pedido…",p2:"A escolher a resposta que melhor se adequa…",p3:"A preparar a resposta…"},
+tr:{fd:"Varsayılan yazı tipi",p1:"İsteğin okunuyor…",p2:"En uygun cevap seçiliyor…",p3:"Cevap hazırlanıyor…"}
+};
+Object.keys(X).forEach(c=>Object.assign(L[c],X[c]));
+
+// Fonts: 1 = Google font with 400+700, 0 = Google font (regular only), 2 = system font
+const FONTS=[["Inter",1],["Roboto",1],["Open Sans",1],["Lato",1],["Montserrat",1],["Poppins",1],["Nunito",1],["Raleway",1],["Ubuntu",1],["Merriweather",1],["Playfair Display",1],["Lora",1],["Oswald",1],["Quicksand",1],["Comfortaa",1],["Fredoka",1],["Baloo 2",1],["Orbitron",1],["Rubik",1],["Work Sans",1],["Source Code Pro",1],["Roboto Mono",1],["Space Grotesk",1],["DM Sans",1],["Caveat",1],["Dancing Script",1],["Pacifico",0],["Lobster",0],["Indie Flower",0],["Press Start 2P",0],["Bebas Neue",0],["Permanent Marker",0],["Righteous",0],["Shadows Into Light",0],["Bangers",0],["Satisfy",0],["Arial",2],["Georgia",2],["Times New Roman",2],["Courier New",2],["Comic Sans MS",2],["Verdana",2],["Trebuchet MS",2],["Impact",2],["Tahoma",2]].sort((a,b)=>a[0].localeCompare(b[0]));
+const fsel=$("font");
+{const o=document.createElement("option");o.value="";o.dataset.i="fd";fsel.appendChild(o);}
+FONTS.forEach(([n])=>{const o=document.createElement("option");o.value=n;o.textContent=n;o.style.fontFamily='"'+n+'"';fsel.appendChild(o);});
+fsel.onchange=()=>{
+  const f=FONTS.find(x=>x[0]===fsel.value);
+  if(!f){ document.body.style.fontFamily=""; return; }
+  const id="gf-"+f[0].replace(/ /g,"_");
+  if(f[1]!==2 && !document.getElementById(id)){
+    const l=document.createElement("link"); l.id=id; l.rel="stylesheet";
+    l.href="https://fonts.googleapis.com/css2?family="+f[0].replace(/ /g,"+")+(f[1]===1?":wght@400;700":"")+"&display=swap";
+    document.head.appendChild(l);
+  }
+  document.body.style.fontFamily='"'+f[0]+'",system-ui,sans-serif';
+};
+
 // English first, the rest alphabetical
 const codes=["en",...Object.keys(L).filter(c=>c!=="en").sort((a,b)=>L[a].nm.localeCompare(L[b].nm))];
 let cur="en", Q=[], answers=[], lastRes=null, hist=[];
@@ -113,6 +143,12 @@ sel.onchange=()=>{cur=sel.value;applyLang();};
 $("theme").onchange=()=>{document.documentElement.dataset.theme=$("theme").value;};
 
 function el(tag,cls,txt){const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;}
+// Shows steps while waiting for the AI (a visual indicator, based on time)
+function status(set){
+  let i=0; set(T("p1"));
+  const id=setInterval(()=>{ i++; set(T("p"+(i+1))); if(i>=2) clearInterval(id); },1800);
+  return ()=>clearInterval(id);
+}
 function tab(n){ $("p1").classList.toggle("hidden",n!==1); $("p2").classList.toggle("hidden",n!==2); $("t1").classList.toggle("on",n===1); $("t2").classList.toggle("on",n===2); }
 $("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
 
@@ -138,16 +174,17 @@ async function askJSON(prompt){
 $("gen").onclick=async()=>{
   const words=$("words").value.trim();
   if(!words){ $("gstat").textContent=T("ne"); return; }
-  $("gen").disabled=true; $("gstat").textContent=T("mk");
+  $("gen").disabled=true; const stop=status(t=>{$("gstat").textContent=t;});
   const kind=$("kind").value, n=$("n").value, lg=T("lg");
   const kt=kind==="mc"?"only multiple-choice questions":kind==="open"?"only open questions":"a mix of multiple-choice and open questions";
   const prompt=`Create a practice test written in ${lg} to help someone practise these words/concepts${$("topic").value?` (subject/language: ${$("topic").value})`:""}:\n${words}\n\nNumber of questions: ${n}, ${kt}. Cover every word at least once if possible. Ask about meaning, use or translation. Multiple choice has exactly 4 options with 1 correct; "juist" is the index (0-3). Open questions have a short model answer${$("strict").value==="exact"?" that is a single word or short phrase with exactly one correct form":""}. Give each question a short explanation. All text must be in ${lg} (except words that are being tested in another language).\nReply with ONLY JSON in this format: {"vragen":[{"type":"mc","vraag":"","opties":["","","",""],"juist":0,"uitleg":""},{"type":"open","vraag":"","antwoord":"","uitleg":""}]}`;
   try{
     const r=await askJSON(prompt);
+    stop();
     Q=(r.vragen||[]).filter(q=>q&&q.vraag); if(!Q.length) throw new Error("empty");
     answers=Q.map(()=>null); lastRes=null; renderQuiz();
     $("setup").classList.add("hidden"); $("quiz").classList.remove("hidden");
-  }catch(e){ $("gstat").textContent=T("fa")+" ("+e.message+")"; }
+  }catch(e){ stop(); $("gstat").textContent=T("fa")+" ("+e.message+")"; }
   $("gen").disabled=false;
 };
 
@@ -179,12 +216,14 @@ async function grade(){
   const items=Q.map(()=>({goed:false,feedback:""})), openIdx=[];
   Q.forEach((q,i)=>{ if(q.type==="mc"){ items[i].goed=answers[i]===q.juist; if(answers[i]==null) items[i].feedback=T("un"); } else openIdx.push(i); });
   if(openIdx.length){
+    const btn=$("quiz").lastChild; btn.disabled=true; const stop=status(t=>{btn.textContent=t;});
     const data=openIdx.map(i=>({nr:i,question:Q[i].vraag,model_answer:Q[i].antwoord,student_answer:answers[i]||""}));
     try{
       const rule=$("strict").value==="exact"?"Only mark an answer correct if it matches the model answer exactly (ignoring capitalization and surrounding spaces); synonyms and spelling mistakes are wrong.":"Accept answers that are similar in meaning, synonyms and small spelling mistakes.";
       const r=await askJSON(`Grade these open answers. ${rule} Write short feedback in ${T("lg")}. Reply with ONLY JSON: {"resultaten":[{"nr":0,"goed":true,"feedback":""}]}\n\n${JSON.stringify(data)}`);
       (r.resultaten||[]).forEach(x=>{ if(items[x.nr]){ items[x.nr].goed=!!x.goed; items[x.nr].feedback=x.feedback||""; } });
     }catch(e){ openIdx.forEach(i=>{ items[i].feedback=T("nc")+(Q[i].antwoord||""); }); }
+    stop();
   }
   lastRes={items,score:items.filter(x=>x.goed).length}; renderQuiz(lastRes); window.scrollTo(0,0);
 }
@@ -195,12 +234,13 @@ async function send(){
   const t=$("ci").value.trim(); if(!t) return;
   $("ci").value=""; $("cstat").textContent=""; $("cs").disabled=true;
   addMsg("u",t); hist.push({role:"user",content:t}); hist=hist.slice(-20);
-  const out=addMsg("a","…");
+  const out=addMsg("a",T("p1")); const stop=status(t=>{out.textContent=t;});
   const sys=`You are ${T("ti").split(" (")[0]}, a friendly, funny study buddy. Always reply in ${T("lg")} unless the user clearly writes in another language. Help with learning and happily chat about random things. Keep answers short and clear.`;
   try{
     const text=await askAI([{role:"system",content:sys},...hist],400);
+    stop();
     out.textContent=text; hist.push({role:"assistant",content:text});
-  }catch(e){ out.textContent=T("er")+" ("+e.message+")"; hist.pop(); }
+  }catch(e){ stop(); out.textContent=T("er")+" ("+e.message+")"; hist.pop(); }
   $("cs").disabled=false; $("ci").focus();
 }
 $("cs").onclick=send; $("ci").onkeydown=e=>{ if(e.key==="Enter") send(); };
