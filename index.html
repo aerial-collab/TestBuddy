@@ -117,8 +117,8 @@ function tab(n){ $("p1").classList.toggle("hidden",n!==1); $("p2").classList.tog
 $("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
 
 // ---- AI via your Cloudflare Worker ----
-async function askAI(messages){
-  const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+async function askAI(messages,max){
+  const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,max_tokens:max||4000})});
   const d=await r.json();
   if(!d.content) throw new Error(JSON.stringify(d));
   return d.content[0].text;
@@ -198,7 +198,7 @@ async function send(){
   const out=addMsg("a","…");
   const sys=`You are ${T("ti").split(" (")[0]}, a friendly, funny study buddy. Always reply in ${T("lg")} unless the user clearly writes in another language. Help with learning and happily chat about random things. Keep answers short and clear.`;
   try{
-    const text=await askAI([{role:"system",content:sys},...hist]);
+    const text=await askAI([{role:"system",content:sys},...hist],400);
     out.textContent=text; hist.push({role:"assistant",content:text});
   }catch(e){ out.textContent=T("er")+" ("+e.message+")"; hist.pop(); }
   $("cs").disabled=false; $("ci").focus();
