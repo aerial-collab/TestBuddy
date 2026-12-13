@@ -120,17 +120,18 @@ $("t1").onclick=()=>tab(1); $("t2").onclick=()=>tab(2);
 async function askAI(messages){
   const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
   const d=await r.json();
-  if(!d.content) throw new Error(d.error||"no content");
+  if(!d.content) throw new Error(JSON.stringify(d));
   return d.content[0].text;
 }
 async function askJSON(prompt){
+  let last;
   for(let i=0;i<2;i++){
     try{
       const t=await askAI([{role:"user",content:prompt}]);
       return JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
-    }catch(e){}
+    }catch(e){ last=e; }
   }
-  throw new Error("bad json");
+  throw last;
 }
 
 // ---- Quiz ----
@@ -146,7 +147,7 @@ $("gen").onclick=async()=>{
     Q=(r.vragen||[]).filter(q=>q&&q.vraag); if(!Q.length) throw new Error("empty");
     answers=Q.map(()=>null); lastRes=null; renderQuiz();
     $("setup").classList.add("hidden"); $("quiz").classList.remove("hidden");
-  }catch(e){ $("gstat").textContent=T("fa"); }
+  }catch(e){ $("gstat").textContent=T("fa")+" ("+e.message+")"; }
   $("gen").disabled=false;
 };
 
@@ -199,7 +200,7 @@ async function send(){
   try{
     const text=await askAI([{role:"system",content:sys},...hist]);
     out.textContent=text; hist.push({role:"assistant",content:text});
-  }catch(e){ out.textContent=T("er"); hist.pop(); }
+  }catch(e){ out.textContent=T("er")+" ("+e.message+")"; hist.pop(); }
   $("cs").disabled=false; $("ci").focus();
 }
 $("cs").onclick=send; $("ci").onkeydown=e=>{ if(e.key==="Enter") send(); };
